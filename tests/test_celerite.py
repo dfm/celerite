@@ -465,6 +465,25 @@ def test_grad_log_likelihood(kernel, with_general, seed=42, eps=1.34e-7):
             v[i] = pval
         assert np.allclose(grad, grad0)
 
+@pytest.mark.parametrize("N", [100, 1000])
+def test_grad_log_likelihood_value(N, seed=42):
+    if not terms.HAS_AUTOGRAD:
+        pytest.skip("autograd is required for grad_log_likelihood")
+    np.random.seed(seed)
+    x = np.sort(np.random.uniform(0, 10, N))
+    yerr = np.random.uniform(0.1, 0.5, len(x))
+    y = np.sin(x) + yerr * np.random.randn(len(x))
+
+    kernel = terms.RealTerm(log_a=0.1, log_c=0.5)
+    kernel += terms.SHOTerm(log_S0=0.1, log_Q=1.0, log_omega0=0.5)
+    gp = GP(kernel)
+    gp.compute(x, yerr)
+
+    # The value returned with the gradient must be the log-likelihood itself
+    ll = gp.log_likelihood(y)
+    val, _ = gp.grad_log_likelihood(y)
+    assert np.allclose(val, ll, rtol=0, atol=1e-10)
+
 def test_predict(seed=42):
     np.random.seed(seed)
     x = np.linspace(1, 59, 300)
