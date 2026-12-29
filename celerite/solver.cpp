@@ -288,7 +288,7 @@ A thin wrapper around the C++ CholeskySolver class
       );
 
       // Compute the likelihood
-      g_t ll = -0.5 * (solver.dot_solve(y) + solver.log_determinant() + M_PI * log(x.rows()));
+      g_t ll = -0.5 * (solver.dot_solve(y) + solver.log_determinant() + x.rows() * log(2.0 * M_PI));
       double ll_val = ll.val();
 
       // Evaluate the backpropagated gradients
@@ -412,7 +412,7 @@ Args:
       );
 
       // Compute the likelihood and the gradients
-      g_t ll = -0.5 * (solver.dot_solve(y) + solver.log_determinant() + M_PI * log(x.rows()));
+      g_t ll = -0.5 * (solver.dot_solve(y) + solver.log_determinant() + x.rows() * log(2.0 * M_PI));
       double ll_val = ll.value();
 
       // Deal with our zero jitter hack
